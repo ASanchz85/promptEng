@@ -1,117 +1,131 @@
-# Kit de prompts para agentes de código
+**English** | [Español](README.es.md)
 
-Kit para unificar cómo el equipo trabaja con agentes de código. Está orientado a **VS Code + GitHub Copilot** y a proyectos **React + TypeScript**, pero las capas 1-3 son formatos abiertos que también entienden Claude Code y Codex.
+# Prompt kit for coding agents
 
-## Las tres capas (más una)
+A kit to standardise how the team works with coding agents. It targets **VS Code + GitHub Copilot** and **React + TypeScript** projects, but layers 1-3 are open formats that Claude Code and Codex also understand.
 
-Cada cosa que le decimos al agente pertenece a una de estas capas. Si se mezclan, los prompts crecen, se contradicen y cada persona del equipo los escribe de una forma distinta.
+## Languages
 
-| Capa | Archivo | Responde a… | ¿Quién lo escribe? | ¿Cuándo se carga? |
+The kit is available in two languages with the same structure:
+
+| Folder | Language |
+|---|---|
+| [`en/`](en/) | English |
+| [`es/`](es/) | Spanish |
+
+**Install only one language per repository.** Skill and agent names are the same in both languages, so mixing them creates duplicates. English tends to give slightly more consistent results with models and is easier to share with international teams. Spanish is more convenient if the whole team works in Spanish. The agent understands both, whatever language you write to it in.
+
+## The three layers (plus one)
+
+Everything we tell the agent belongs to one of these layers. When they get mixed, prompts grow, contradict each other, and every team member writes them differently.
+
+| Layer | File | Answers… | Who writes it? | When is it loaded? |
 |---|---|---|---|---|
-| **1. Contexto** | `AGENTS.md`, `copilot-instructions.md`, `*.instructions.md` | ¿Cómo es este proyecto y qué reglas aplican siempre? | Equipo, una vez por repositorio | Siempre, automáticamente |
-| **2. Tarea** | `TASK.md` | ¿**Qué** hay que hacer en esta tarea concreta? | Quien coge la tarea | Cuando se referencia |
-| **3. Procedimiento** | `SKILL.md` | ¿**Cómo** se hace este tipo de trabajo (planificar, diagnosticar, implementar, corregir, revisar)? | Equipo, una vez | Bajo demanda (`/skill` o cuando el agente la considera relevante) |
-| 4. Modo | `*.agent.md` | ¿Con qué herramientas y qué rol trabaja el agente? | Equipo, una vez | Al seleccionar el agente en el chat |
+| **1. Context** | `AGENTS.md`, `copilot-instructions.md`, `*.instructions.md` | What is this project like and which rules always apply? | The team, once per repository | Always, automatically |
+| **2. Task** | `TASK.md` | **What** needs to be done in this specific task? | Whoever picks up the task | When referenced |
+| **3. Procedure** | `SKILL.md` | **How** is this kind of work done (plan, diagnose, implement, fix, review)? | The team, once | On demand (`/skill` or when the agent deems it relevant) |
+| 4. Mode | `*.agent.md` | With which tools and in which role does the agent work? | The team, once | When the agent is selected in the chat |
 
-Regla práctica para decidir dónde va algo:
+Rule of thumb for deciding where something goes:
 
-- Si aplica a **todas** las tareas → contexto.
-- Si cambia **en cada tarea** → `TASK.md`.
-- Si es una **forma de trabajar** que se repite en un tipo de tarea → skill.
-- Si hay que **restringir herramientas** (p. ej. que no pueda editar código) → agente.
+- If it applies to **every** task → context.
+- If it changes **with every task** → `TASK.md`.
+- If it is a **way of working** that repeats for a kind of task → skill.
+- If tools need to be **restricted** (e.g. it must not edit code) → agent.
 
-## Contenido del kit y dónde instalarlo
+## Kit contents and where to install them
 
-| Kit | Destino | Ámbito |
+| Kit (`en/`) | Destination | Scope |
 |---|---|---|
-| `1-contexto/AGENTS.md` | `AGENTS.md` (raíz del repo) | Repo · cualquier herramienta |
-| `1-contexto/copilot-instructions.md` | `.github/copilot-instructions.md` | Repo · Copilot · convenciones React |
-| `1-contexto/usuario/global.instructions.md` | `~/.copilot/instructions/global.instructions.md` | Personal · todos los workspaces |
-| `2-tareas/feature.TASK.md`, `bug.TASK.md` | `docs/tasks/_templates/` | Repo · se copian por tarea |
-| `2-tareas/tarea-rapida.md` | — (guía para escribir el prompt en el chat) | — |
-| `3-skills/<nombre>/SKILL.md` | `.github/skills/<nombre>/SKILL.md` | Repo · Copilot (y Codex) |
-| `4-agentes/planner.agent.md` | `.github/agents/planner.agent.md` | Repo · Copilot |
+| `1-context/AGENTS.md` | `AGENTS.md` (repo root) | Repo · any tool |
+| `1-context/copilot-instructions.md` | `.github/copilot-instructions.md` | Repo · Copilot · React conventions |
+| `1-context/user/global.instructions.md` | `~/.copilot/instructions/global.instructions.md` | Personal · all workspaces |
+| `2-tasks/feature.TASK.md`, `bug.TASK.md` | `docs/tasks/_templates/` | Repo · copied per task |
+| `2-tasks/quick-task.md` | — (guide for writing the prompt in the chat) | — |
+| `3-skills/<name>/SKILL.md` | `.github/skills/<name>/SKILL.md` | Repo · Copilot (and Codex) |
+| `4-agents/planner.agent.md` | `.github/agents/planner.agent.md` | Repo · Copilot |
 
-Instalación desde la raíz del proyecto destino (ajusta `KIT` a la ruta de este kit):
+Installation from the root of the target project (set `KIT` to the path of this repository's `en/` folder):
 
 ```bash
-KIT=/ruta/a/promptEng/plantillas
-cp "$KIT/1-contexto/AGENTS.md" .
+KIT=/path/to/promptEng/en
+cp "$KIT/1-context/AGENTS.md" .
 mkdir -p .github docs/tasks/_templates
-cp "$KIT/1-contexto/copilot-instructions.md" .github/
+cp "$KIT/1-context/copilot-instructions.md" .github/
 cp -r "$KIT/3-skills" .github/skills
-cp -r "$KIT/4-agentes" .github/agents
-cp "$KIT"/2-tareas/*.TASK.md docs/tasks/_templates/
-# Personal (opcional):
-mkdir -p ~/.copilot/instructions && cp "$KIT/1-contexto/usuario/global.instructions.md" ~/.copilot/instructions/
+cp -r "$KIT/4-agents" .github/agents
+cp "$KIT"/2-tasks/*.TASK.md docs/tasks/_templates/
+# Personal (optional):
+mkdir -p ~/.copilot/instructions && cp "$KIT/1-context/user/global.instructions.md" ~/.copilot/instructions/
 ```
 
-Después, **rellena los `[...]` de `AGENTS.md` y la sección 0 de `copilot-instructions.md`** (versiones y comandos reales). Sin comandos de validación concretos, el agente no puede comprobar su trabajo.
+Then **fill in the `[...]` placeholders in `AGENTS.md` and section 0 of `copilot-instructions.md`** (real versions and commands). Without concrete validation commands, the agent cannot check its own work.
 
-> Para Claude Code: crea un `CLAUDE.md` con la línea `@AGENTS.md` y copia las skills también a `.claude/skills/`.
+> For Claude Code: create a `CLAUDE.md` containing the line `@AGENTS.md` and also copy the skills to `.claude/skills/`.
 
-## Flujo de trabajo
+## Workflow
 
 ```
-                  ┌─────────────── revisión humana ───────────────┐
+                  ┌──────────────── human review ─────────────────┐
 Feature:  TASK.md ─► /plan-feature ─► PLAN.md ─► /implement-feature ─► /review-changes ─► PR
 Bug:      TASK.md ─► /diagnose-bug ─► PLAN.md ─► /fix-bug ───────────► /review-changes ─► PR
-Pequeño:  prompt directo (2-tareas/tarea-rapida.md) ─────────────────► revisión del diff ─► PR
+Small:    direct prompt (2-tasks/quick-task.md) ─────────────────────► diff review ─────► PR
 ```
 
-1. **Crea la tarea:** copia la plantilla a `docs/tasks/<ID>-<slug>/TASK.md` y rellena lo que sepas.
-2. **Planifica:** en el chat de Copilot, selecciona el agente `planner` (o el agente por defecto) y escribe:
-   `/plan-feature docs/tasks/ABC-123-alta-clientes/TASK.md`
-   El agente guarda `PLAN.md` en la misma carpeta y se detiene.
-3. **Revisa el plan.** Es el punto más barato para corregir el rumbo. Anota las respuestas a las preguntas abiertas en la sección «Decisiones tras la revisión» del `TASK.md`, que prevalece sobre el plan.
-4. **Implementa en una sesión nueva**, con el agente por defecto:
-   `/implement-feature docs/tasks/ABC-123-alta-clientes/` (o `/fix-bug …`).
-   Una sesión nueva evita arrastrar el contexto de la exploración. El `PLAN.md` es la fuente de verdad.
-5. **Revisa** en otra sesión nueva (o con otro modelo): `/review-changes rama feature/ABC-123 docs/tasks/ABC-123-alta-clientes/`.
-6. Abre el PR. La carpeta de la tarea puede ir en el PR o borrarse al cerrarlo, según lo que acuerde el equipo.
+1. **Create the task:** copy the template to `docs/tasks/<ID>-<slug>/TASK.md` and fill in what you know.
+2. **Plan:** in the Copilot chat, select the `planner` agent (or the default agent) and type:
+   `/plan-feature docs/tasks/ABC-123-customer-signup/TASK.md`
+   The agent saves `PLAN.md` in the same folder and stops.
+3. **Review the plan.** It is the cheapest point to correct course. Write the answers to the open questions in the "Decisions after review" section of the `TASK.md`, which takes precedence over the plan.
+4. **Implement in a new session**, with the default agent:
+   `/implement-feature docs/tasks/ABC-123-customer-signup/` (or `/fix-bug …`).
+   A new session avoids carrying over the exploration context. The `PLAN.md` is the source of truth.
+5. **Review** in another new session (or with a different model): `/review-changes branch feature/ABC-123 docs/tasks/ABC-123-customer-signup/`.
+6. Open the PR. The task folder can be included in the PR or deleted when it is closed, as the team agrees.
 
-### ¿Cuándo hacer la fase de plan?
+### When to do the plan phase?
 
-Haz plan si se cumple **alguna** de estas condiciones:
+Plan if **any** of these conditions holds:
 
-- No sabes exactamente qué archivos hay que tocar.
-- Hay más de una forma razonable de resolverlo.
-- Afecta a contratos públicos (API, esquemas, eventos), datos o migraciones.
-- En un bug: no conoces la causa raíz o no sabes reproducirlo.
+- You do not know exactly which files need to change.
+- There is more than one reasonable way to solve it.
+- It affects public contracts (APIs, schemas, events), data or migrations.
+- For a bug: you do not know the root cause or how to reproduce it.
 
-Si ninguna se cumple, ve directamente a `/implement-feature` o `/fix-bug` con el `TASK.md`, o usa una tarea rápida.
+If none holds, go straight to `/implement-feature` or `/fix-bug` with the `TASK.md`, or use a quick task.
 
-### Agente `planner` o agente por defecto
+### `planner` agent or default agent
 
-- `planner` solo tiene herramientas de lectura, búsqueda y web, más `edit` para escribir `PLAN.md`. No puede ejecutar comandos. Es la opción recomendada para `/plan-feature`.
-- La herramienta `edit` también permitiría tocar código. La restricción a `PLAN.md` es una instrucción, no una garantía. Si queréis la garantía completa, quitad `edit` de `tools` y guardad el plan a mano desde el chat.
-- `/diagnose-bug` suele necesitar ejecutar tests para reproducir el error. Úsala con el agente por defecto. La skill ya prohíbe tocar código de producción.
+- `planner` only has read, search and web tools, plus `edit` to write `PLAN.md`. It cannot run commands. It is the recommended option for `/plan-feature`.
+- The `edit` tool would also allow touching code. The restriction to `PLAN.md` is an instruction, not a guarantee. For a full guarantee, remove `edit` from `tools` and save the plan manually from the chat.
+- `/diagnose-bug` usually needs to run tests to reproduce the bug. Use it with the default agent. The skill already forbids touching production code.
 
-## Cómo rellenar un TASK.md
+## How to fill in a TASK.md
 
-- `[entre corchetes]` = dato a rellenar. Sustitúyelo o borra la línea. Borra las secciones que no apliquen.
-- Referencia archivos concretos (rutas) en vez de describirlos.
-- Los criterios de aceptación tienen que ser **verificables**: «Dado X, cuando Y, entonces Z», no «que funcione bien».
-- Una tarea por archivo. Si la descripción tiene «y además…», probablemente son dos tareas.
-- Nunca pongas secretos, credenciales ni datos personales reales (tampoco en logs o trazas).
+- `[in brackets]` = value to fill in. Replace it or delete the line. Delete sections that do not apply.
+- Reference specific files (paths) instead of describing them.
+- Acceptance criteria must be **verifiable**: "Given X, when Y, then Z", not "it works well".
+- One task per file. If the description says "and also…", it is probably two tasks.
+- Never include secrets, credentials or real personal data (not in logs or traces either).
 
-## Verificar que el contexto se aplica
+## Checking that the context is applied
 
-- En la respuesta del chat, despliega **References** para ver qué archivos de instrucciones se han incluido. Ojo: que un archivo esté incluido no garantiza que se cumpla.
-- **Chat: Open Customizations** (paleta de comandos) lista las instrucciones, skills y agentes detectados.
-- Si algo no se aplica, revisa los registros de depuración del agente (menú `…` del chat).
-- Una skill con un `name` que no coincide con el nombre de su carpeta no se carga y no da error.
+- In the chat response, expand **References** to see which instruction files were included. Note: a file being included does not guarantee it is followed.
+- **Chat: Open Customizations** (Command Palette) lists the detected instructions, skills and agents.
+- If something is not applied, check the agent debug logs (`…` menu in the chat).
+- A skill whose `name` does not match its folder name is not loaded, and no error is shown.
 
-## Mantenimiento
+## Maintenance
 
-- Si un error del agente se repite (no ejecuta el lint, inventa dependencias…), añade la regla a la capa de contexto, no a cada tarea.
-- Si una forma de trabajar cambia (p. ej. exigir el test de regresión también en features), cámbiala en la skill.
-- No dupliques en las instrucciones lo que ya fuerzan el linter o el formateador, salvo que guíe el diseño (p. ej. los límites de complejidad).
-- Los cambios en el kit pasan por PR. Revisadlo periódicamente con ejemplos reales de tareas que salieron bien y mal.
+- If an agent mistake keeps recurring (does not run the linter, invents dependencies…), add the rule to the context layer, not to every task.
+- If a way of working changes (e.g. requiring a regression test for features too), change it in the skill.
+- Do not duplicate in the instructions what the linter or formatter already enforces, unless it guides the design (e.g. complexity limits).
+- **Every change is applied to both languages in the same PR** (`en/` and `es/`, `README.md` and `README.es.md`) so they do not drift apart.
+- Changes to the kit go through a PR. Review it periodically with real examples of tasks that went well and badly.
 
-## Notas de compatibilidad (diciembre de 2026)
+## Compatibility notes (December 2026)
 
-- Los **prompt files** (`.prompt.md`) solo funcionan en las sesiones *Local* de VS Code, que se retiran en febrero de 2027. Por eso el antiguo `plan.prompt.md` se ha sustituido por las skills y el agente `planner`.
-- Los **handoffs** entre agentes (botón «Implementar plan») también son solo de *Local*. No se usan en el kit.
-- El campo `skills` de `planner.agent.md` solo lo entiende el harness de Copilot. En otros entornos el agente sigue funcionando, porque nombra las skills en su cuerpo.
-- Los `.chatmode.md` están obsoletos. Su sustituto son los `.agent.md`.
+- **Prompt files** (`.prompt.md`) only work in VS Code *Local* sessions, which are being retired in February 2027. That is why the former `plan.prompt.md` was replaced by the skills and the `planner` agent.
+- **Handoffs** between agents ("Implement plan" button) are also *Local*-only. The kit does not use them.
+- The `skills` field in `planner.agent.md` is only understood by the Copilot harness. In other environments the agent still works, because it names the skills in its body.
+- `.chatmode.md` files are deprecated. They are replaced by `.agent.md` files.
